@@ -1,154 +1,245 @@
-# WANNA-CRY THANXIEE
+<!--
+  WANNA-CRY THANXIEE
+  Project documentation · THANXIEE DEV
+-->
 
-### WhatsApp Automation · Pairing Dashboard · Session Management
+<div align="center">
 
-**A premium, mobile-friendly control experience for your WhatsApp bot.**
+# 𖤍 WANNA-CRY THANXIEE
 
-[![Open Dashboard](https://img.shields.io/badge/OPEN_DASHBOARD-Launch-7C3AED?style=for-the-badge)](https://wanna-crythanxie-v4145-loch.vercel.app) [![Fork](https://img.shields.io/badge/FORK-Repository-24292F?style=for-the-badge&logo=github)](https://github.com/Codezerox145/wanna-crythanxie-v4145/fork) [![Star](https://img.shields.io/badge/STAR-Repository-24292F?style=for-the-badge&logo=github)](https://github.com/Codezerox145/wanna-crythanxie-v4145/stargazers) [![WhatsApp Channel](https://img.shields.io/badge/FOLLOW-Official_Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029VbE9KJvJkK73C7RNvP2z)
+### WHATSAPP AUTOMATION • DEVICE PAIRING • CONTROL DASHBOARD
 
-[Launch dashboard](https://wanna-crythanxie-v4145-loch.vercel.app) · [English guide](THANXIEEDEV/en/README.md) · [Source code](https://github.com/Codezerox145/wanna-crythanxie-v4145) · [Deploy anywhere](DEPLOYMENT-ANYWHERE.md)
+**A modular WhatsApp automation platform built with Node.js, Baileys and Next.js.**
+
+<br/>
+
+[![Open Dashboard](https://img.shields.io/badge/LAUNCH-DASHBOARD-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://wanna-crythanxie-v4145-loch.vercel.app/login)
+[![Source Code](https://img.shields.io/badge/SOURCE-GITHUB-181717?style=for-the-badge&logo=github)](https://github.com/Codezerox145/wanna-crythanxie-v4145)
+[![WhatsApp Channel](https://img.shields.io/badge/FOLLOW-WHATSAPP-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029VbE9KJvJkK73C7RNvP2z)
+
+[Dashboard](https://wanna-crythanxie-v4145-loch.vercel.app/login) · [Deployment Guide](DEPLOYMENT-ANYWHERE.md) · [English Documentation](THANXIEEDEV/en/README.md) · [Report an Issue](https://github.com/Codezerox145/wanna-crythanxie-v4145/issues)
+
+<br/>
+
+> **AUTOMATE SMARTER. STAY IN CONTROL.**
+
+</div>
 
 ---
 
-## Cloud platforms
+## 𖤍 / PROJECT OVERVIEW
 
-<table>
-  <thead>
-    <tr>
-      <th>Platform</th>
-      <th>Role in this project</th>
-      <th>Deploy / project</th>
-      <th>Persistence notes</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src="https://cdn.simpleicons.org/render/46E3B7" width="22" height="22" alt="Render" /> <strong>Render</strong></td>
-      <td>WhatsApp API and Baileys worker</td>
-      <td><a href="https://dashboard.render.com/web/srv-dbr02sg8v5cc73ecc650">Open Render service</a> · <a href="https://render.com/deploy">Render deploy guide</a></td>
-      <td>Current service is on the Free plan (ephemeral filesystem). Persistent disks require a paid service plan.</td>
-    </tr>
-    <tr>
-      <td><img src="https://cdn.simpleicons.org/vercel/000000" width="22" height="22" alt="Vercel" /> <strong>Vercel</strong></td>
-      <td>Next.js web dashboard</td>
-      <td><a href="https://vercel.com/dashboard">Vercel dashboard</a> · <a href="https://vercel.com/new">Deploy to Vercel</a></td>
-      <td>Dashboard hosting only; WhatsApp auth files remain on the API host.</td>
-    </tr>
-    <tr>
-      <td><img src="https://cdn.simpleicons.org/koyeb/000000" width="22" height="22" alt="Koyeb" /> <strong>Koyeb</strong></td>
-      <td>Alternative API host</td>
-      <td><a href="https://app.koyeb.com/">Koyeb console</a> · <a href="https://www.koyeb.com/docs">Deployment docs</a></td>
-      <td>Check current plan and persistent-storage availability before migrating sessions.</td>
-    </tr>
-    <tr>
-      <td><img src="https://cdn.simpleicons.org/heroku/430098" width="22" height="22" alt="Heroku" /> <strong>Heroku</strong></td>
-      <td>Alternative API host</td>
-      <td><a href="https://dashboard.heroku.com/">Heroku dashboard</a> · <a href="https://devcenter.heroku.com/articles/deploying-nodejs">Node.js deploy guide</a></td>
-      <td>Dyno filesystems are ephemeral; use an external persistent datastore for auth/session files.</td>
-    </tr>
-  </tbody>
-</table>
+WANNA-CRY THANXIEE is a WhatsApp automation project built around a Baileys-powered API/worker and a separate web dashboard.
 
-> **Deployment truth:** Render + Vercel are the configured hosts for this project. Koyeb and Heroku are alternatives, not active deployments. Provider free tiers, limits, and prices change; verify them with the provider before deploying.
+The repository brings together:
 
-## Persistent WhatsApp session storage
+- **WhatsApp connectivity** — device pairing and Baileys session handling.
+- **Command system** — shared command modules and reusable bot libraries.
+- **Web dashboard** — a Next.js interface for platform and session workflows.
+- **Account safety controls** — outbound pacing, duplicate suppression, queue limits and pause controls.
+- **Operational API** — health and runtime endpoints for service monitoring.
 
-The API stores account records, session metadata, encrypted message history, Baileys multi-file credentials, and per-session bot data beneath `PLATFORM_DATA_DIR`. The worker restores saved sessions on API startup when their credential file is present.
+This project uses an unofficial WhatsApp Web integration. It is not affiliated with or endorsed by WhatsApp or Meta.
 
-**Current hosting limitation:** the active Render service is on the Free plan. Its filesystem is ephemeral, so a restart or redeploy can erase WhatsApp credentials and local account data. Render only supports service-attached persistent disks on paid web services, private services, and background workers.
+## 𖤍 / TECH STACK
 
-To enable durable storage on Render:
+<div align="center">
 
-1. Upgrade the API service to a paid plan in the Render Dashboard.
-2. Open the service's **Disks** page and attach a disk mounted at `/var/data`. Choose capacity based on actual session and message-data growth.
-3. Set `PLATFORM_DATA_DIR=/var/data/platform_data` in the Render environment.
-4. Keep the service at one instance; Render disks are single-instance storage and prevent zero-downtime deploys.
-5. Deploy, then verify that `/var/data/platform_data/sessions` is writable and that a test file survives a service restart.
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Baileys](https://img.shields.io/badge/Baileys-WhatsApp_Web-25D366?style=flat-square&logo=whatsapp&logoColor=white)
+![Express](https://img.shields.io/badge/Express-API-555555?style=flat-square&logo=express)
+![Render](https://img.shields.io/badge/API-Render-46E3B7?style=flat-square&logo=render&logoColor=black)
+![Vercel](https://img.shields.io/badge/Dashboard-Vercel-000000?style=flat-square&logo=vercel)
 
-Do not assume persistence is active until the disk is attached and a restart-survival test passes. Back up important data separately; a disk is not a substitute for an application-level backup.
+</div>
 
-## Real pairing verification checklist
+| Layer | Technology | Project path |
+|---|---|---|
+| WhatsApp connection | Baileys | `bot/`, `server/` |
+| API and authentication | Node.js + Express | `server/index.js` |
+| Dashboard | Next.js + React | `dashboard-clean/` |
+| Commands | JavaScript modules | `commands/` |
+| Shared bot logic | JavaScript libraries | `lib/` |
+| Runtime data | Local data directory / configured storage | `PLATFORM_DATA_DIR` |
 
-1. Create/sign in to your dashboard account.
-2. Open **Pair a device**, enter a WhatsApp number in international format, and request a pairing code.
-3. Complete the WhatsApp **Linked devices → Link a device → Link with phone number instead** flow.
-4. Enter the displayed code in WhatsApp and wait for the API session to report **online**.
-5. Send a test message to the connected bot and confirm it receives and responds.
-6. Restart the Render service and confirm the session reconnects without requesting a new pairing code. This final check is meaningful only after persistent storage is attached.
+## 𖤍 / CORE MODULES
 
-Never publish pairing codes, `creds.json`, auth folders, JWT secrets, or screenshots containing account credentials.
+| Module | What it does |
+|---|---|
+| Device pairing | Starts the WhatsApp linked-device flow through the dashboard/API. |
+| Session manager | Handles session records and Baileys authentication state. |
+| Command engine | Loads and routes bot commands through shared modules. |
+| Account Safety Centre | Provides account-scoped sending safeguards and pause controls. |
+| Health endpoint | Exposes API health at `/health`. |
+| Dashboard | Provides the web interface for supported platform workflows. |
 
-## Project structure
+### Account safety commands
 
-- Dashboard: dashboard-clean/
-- API and authentication: server/index.js
-- Baileys session worker: bot/worker.js
-- Shared command modules: commands/
-- Shared bot libraries: lib/
-- Bot avatar: bot-avatar.jpg
-- Runtime customer data: platform_data/ (never commit)
+The current documentation includes these account-safety commands:
 
-## Pairing walkthrough
+| Command | Purpose |
+|---|---|
+| `.antiban` | View active outbound safeguards. |
+| `.accounthealth` | View message, block, failure and pause counters. |
+| `.sendlimits` | View configured sending limits. |
+| `.ratelimit 4 10` | Configure the supported pacing and rolling message cap. |
+| `.spamguard` | View duplicate and spam-prevention status. |
+| `.safetypause` / `.safetyresume` | Pause or resume outbound automation for the account. |
+| `.safetylogs` | View recent safety events. |
+| `.sessioncheck` | View the current session's safety state. |
 
-1. Open the dashboard and create your own account.
-2. Open Pair a device and enter your full international WhatsApp number.
-3. Complete the community-support confirmation.
-4. In WhatsApp, open Linked devices → Link a device → Link with phone number instead.
-5. Enter the pairing code displayed by the dashboard and wait for the connected state.
+> Safety controls reduce accidental bursts and duplicate sends. They do **not** guarantee immunity from WhatsApp restrictions. Do not use the bot for unsolicited bulk messaging.
 
-The repository contains a pairing-demo.gif asset. It has not yet been verified against the latest API/worker implementation, so treat it as an existing preview asset rather than proof of a successful live pairing. Record a fresh capture after a real test-number pairing.
+## 𖤍 / PROJECT ARCHITECTURE
 
-## Deploy separately
+```text
+WANNA-CRY-THANXIEE
+│
+├── bot/                  WhatsApp worker
+├── commands/             Command modules
+├── lib/                  Shared bot libraries
+├── server/               API, authentication and safety
+├── dashboard-clean/      Next.js dashboard
+├── THANXIEEDEV/          Documentation and project assets
+├── platform_data/        Runtime data (never commit)
+│
+├── package.json
+├── render.yaml
+└── DEPLOYMENT-ANYWHERE.md
+```
 
-### Render API
-- Root directory: repository root
-- Build command: npm install
-- Start command: npm run api
-- Health check: /health
-- Set DASHBOARD_ORIGIN to the exact Vercel dashboard origin.
-- Keep JWT_SECRET private. The Render Blueprint can generate it.
-- Use persistent storage for production sessions. Render Free storage is ephemeral.
+## 𖤍 / RUN LOCALLY
 
-### Vercel dashboard
-- Root Directory: dashboard-clean
-- Install: npm install
-- Build: npm run build
-- Set NEXT_PUBLIC_API_BASE to the Render API HTTPS origin.
-- Set the other public dashboard values from dashboard-clean/.env.example.
+### Requirements
 
-## Environment configuration
+- Node.js **20 or 22**
+- npm
+- A WhatsApp account for device pairing
+- A persistent data directory for sessions you need to retain
 
-All secret values in .env.example are blank by design. Copy the file to .env locally or fill the Render environment settings manually. Never commit .env, API keys, JWT secrets, passwords, or WhatsApp auth folders.
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/Codezerox145/wanna-crythanxie-v4145.git
+cd wanna-crythanxie-v4145
+```
 
-## Account Safety Centre
+### 2. Install API dependencies
 
-The dashboard includes an Account Safety Centre for every authenticated workspace. Each account has independent outbound pacing, duplicate suppression, a bounded send queue, rolling per-minute limits, send-failure monitoring, and account-scoped pause/resume controls. The owner can inspect account safety summaries, pause a specific account, or apply a global emergency pause.
+```bash
+npm install
+```
 
-WhatsApp commands:
-- `.antiban` — show the account's active outbound safeguards.
-- `.accounthealth` — show message, block, failure, and pause counters.
-- `.sendlimits` — show the account's configured limits.
-- `.ratelimit 4 10` — set a 4-second minimum interval and 10-message rolling minute cap (supported range: 2–15 seconds and 4–20 messages/minute).
-- `.spamguard` — show duplicate and spam-prevention status.
-- `.safetypause` / `.safetyresume` — pause or resume outbound automation for the current dashboard account.
-- `.safetylogs` — show recent safety events.
-- `.sessioncheck` — include the current account's safety state.
+### 3. Configure environment
 
-These controls reduce accidental message bursts and duplicate sends; they cannot guarantee immunity from WhatsApp restrictions. Baileys is an unofficial WhatsApp Web client. Do not send unsolicited bulk messages, and stop sending when WhatsApp reports a restriction.
+Create a local `.env` file and configure the required API values. At minimum, provide a strong private `JWT_SECRET`, the dashboard origin, owner email configuration and a suitable `PLATFORM_DATA_DIR`.
 
-Safety settings and audit events are stored beneath `PLATFORM_DATA_DIR`. On Render Free, that filesystem is ephemeral; use persistent storage or an external durable store before relying on saved settings across restarts. The current Render Free service also cannot guarantee persistent Baileys authentication.
+See [DEPLOYMENT-ANYWHERE.md](DEPLOYMENT-ANYWHERE.md) for the environment-variable reference. **Never commit your `.env` file or credentials.**
 
-## Security notes
+### 4. Start the API
 
-- Each account sees only its own sessions.
-- Each WhatsApp session has a separate worker and auth directory.
-- Pairing codes and WhatsApp credentials must remain private.
-- Baileys is an unofficial WhatsApp Web client; disconnections and account restrictions remain possible.
-- Render Free is suitable only for disposable testing, not reliable long-lived WhatsApp sessions.
+```bash
+npm run api
+```
 
-## Implementation status
+The API listens on the host-provided `PORT` and exposes:
 
-The current baseline includes account signup/login, session lifecycle endpoints, Baileys pairing, shared command-router integration, avatar menu replies, randomized welcome/goodbye fallbacks, and health/runtime/analytics endpoints. Dashboard VIP/staff administration, Chat Center, end-to-end encrypted messaging, payment processing, and full production audit workflows still need implementation and verification. Do not treat them as shipped features yet.
+```text
+GET /health
+```
 
-**Developer:** THANXIEE DEV
+### 5. Start the dashboard
+
+Open a second terminal:
+
+```bash
+cd dashboard-clean
+npm install
+```
+
+Set `NEXT_PUBLIC_API_BASE` to your API's HTTPS origin, then run:
+
+```bash
+npm run dev
+```
+
+## 𖤍 / DEPLOYMENT
+
+The project is split into two independently deployed services:
+
+| Service | Platform | Configuration |
+|---|---|---|
+| WhatsApp API / worker | Render | Repository root · `npm install` · `npm run api` |
+| Web dashboard | Vercel | Root directory `dashboard-clean` · `npm run build` |
+
+**Live project links**
+
+- Dashboard: [wanna-crythanxie-v4145-loch.vercel.app](https://wanna-crythanxie-v4145-loch.vercel.app/login)
+- API health: [wanna-crythanxie-v4145.onrender.com/health](https://wanna-crythanxie-v4145.onrender.com/health)
+- Repository: [Codezerox145/wanna-crythanxie-v4145](https://github.com/Codezerox145/wanna-crythanxie-v4145)
+
+For deployment steps and environment configuration, read **[DEPLOYMENT-ANYWHERE.md](DEPLOYMENT-ANYWHERE.md)**.
+
+### Important: session storage
+
+The active Render service is on the **Free plan**, which uses an ephemeral filesystem. WhatsApp credentials and local runtime data may be lost after a restart or redeploy.
+
+For durable sessions, configure a persistent volume or an external durable data store and point `PLATFORM_DATA_DIR` to it. Do not assume sessions are persistent until a restart-survival test has passed.
+
+## 𖤍 / TESTS & QUALITY CHECKS
+
+Run the repository's configured checks before deploying changes:
+
+```bash
+npm test
+```
+
+The test script includes syntax checks and the command, safety and API integration test suites.
+
+After deployment, verify:
+
+1. The API health endpoint returns a healthy response.
+2. The dashboard can reach the configured API origin.
+3. A test device can complete the WhatsApp pairing flow.
+4. A test message is received and handled correctly.
+5. Session restoration works after restart **when persistent storage is configured**.
+
+## 𖤍 / SECURITY & RESPONSIBLE USE
+
+- Keep `JWT_SECRET`, API keys and provider credentials private.
+- Never commit `.env`, WhatsApp auth folders or session credential files.
+- Do not share pairing codes or screenshots containing account credentials.
+- Keep each user's session data isolated.
+- Use rate limits and pause controls responsibly.
+- Respect WhatsApp rules and the privacy of people you communicate with.
+
+Baileys is an unofficial WhatsApp Web client. Availability, pairing behaviour and account restrictions are controlled by WhatsApp and may change.
+
+## 𖤍 / CONTRIBUTING
+
+Contributions, bug reports and practical improvements are welcome.
+
+1. Fork the repository.
+2. Create a focused feature branch.
+3. Test your changes locally.
+4. Open a pull request with a clear summary and test notes.
+
+Please avoid submitting secrets, real user session data or private phone numbers.
+
+## 𖤍 / COMMUNITY & PROJECT LINKS
+
+<div align="center">
+
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/Codezerox145/wanna-crythanxie-v4145)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-Official_Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029VbE9KJvJkK73C7RNvP2z)
+[![Dashboard](https://img.shields.io/badge/Dashboard-Launch-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://wanna-crythanxie-v4145-loch.vercel.app/login)
+
+<br/>
+
+**POWERED BY THANXIEE DEV**
+
+*Built with focus. Maintained with purpose.*
+
+</div>
