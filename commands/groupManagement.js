@@ -39,6 +39,122 @@ const commands = {
       return brandedReply('PROMOTED', [`@${target.split('@')[0]} is now a group admin.`]);
     }
   },
+  unpromote: {
+    category: 'group', usage: '.unpromote (reply/mention user)', example: '.unpromote @user',
+    async run(ctx) {
+      const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      const target = targetFromCtx(ctx);
+      if (!target) return usageGuide('unpromote', '.unpromote (reply/mention user)', '.unpromote @user');
+      await ctx.sock.groupParticipantsUpdate(ctx.chatJid, [target], 'demote');
+      return { text: brandedReply('ADMIN REMOVED', [`@${target.split('@')[0]} is no longer a group admin.`]), mentions: [target] };
+    }
+  },
+  grouplink: {
+    category: 'group', usage: '.grouplink', example: '.grouplink',
+    async run(ctx) {
+      const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      const code = await ctx.sock.groupInviteCode(ctx.chatJid);
+      return brandedReply('GROUP INVITE LINK', [`https://chat.whatsapp.com/${code}`]);
+    }
+  },
+  setname: {
+    category: 'group', usage: '.setname <new group name>', example: '.setname THANXIEE COMMUNITY',
+    async run(ctx) {
+      const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      const subject = ctx.args.join(' ').trim();
+      if (!subject) return usageGuide('setname', '.setname <new group name>', '.setname THANXIEE COMMUNITY');
+      if (subject.length > 100) return brandedReply('NAME TOO LONG', ['Group names must be 100 characters or fewer.']);
+      await ctx.sock.groupUpdateSubject(ctx.chatJid, subject);
+      return brandedReply('GROUP NAME UPDATED', [subject]);
+    }
+  },
+  gcstatus: {
+    category: 'group', usage: '.gcstatus', example: '.gcstatus',
+    async run(ctx) {
+      if (!ctx.isGroup) return brandedReply('GROUP STATUS', ['Use this command inside a group.']);
+      const meta = await ctx.sock.groupMetadata(ctx.chatJid);
+      const admins = (meta.participants || []).filter(p => p.admin).length;
+      const description = String(meta.desc || 'No description').replace(/\\s+/g, ' ').slice(0, 180);
+      return brandedReply('GROUP STATUS', [
+        `Name: ${meta.subject || 'Unknown'}`,
+        `Members: ${(meta.participants || []).length}`,
+        `Admins: ${admins}`,
+        `Created: ${meta.creation ? new Date(meta.creation * 1000).toLocaleDateString() : 'Unavailable'}`,
+        `Description: ${description}`
+      ]);
+    }
+  },
+  leavegc: {
+    category: 'group', usage: '.leavegc', example: '.leavegc',
+    async run(ctx) {
+      const err = await requireGroupAdminCaller(ctx);
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      const name = ctx.groupMetadata?.subject || 'this group';
+      await ctx.sock.groupLeave(ctx.chatJid);
+      return brandedReply('LEFT GROUP', [`WANNA-CRY THANXIEE has left ${name}.`]);
+    }
+  },
+  jid: {
+    category: 'group', usage: '.jid', example: '.jid',
+    async run(ctx) {
+      const target = ctx.quotedParticipant || ctx.mentions?.[0] || ctx.sender;
+      return brandedReply('JID INFO', [
+        `Chat: ${ctx.chatJid}`,
+        `User: ${target}`,
+        `Type: ${ctx.isGroup ? 'Group' : 'Private chat'}`
+      ]);
+    }
+  },
+  listrequest: {
+    category: 'group', usage: '.listrequest', example: '.listrequest',
+    async run(ctx) {
+      const err = await requireGroupAdminCaller(ctx);
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      if (typeof ctx.sock.groupRequestParticipantsList !== 'function') return brandedReply('UNAVAILABLE', ['This Baileys version does not expose the group request list API.']);
+      const requests = await ctx.sock.groupRequestParticipantsList(ctx.chatJid);
+      const rows = Array.isArray(requests) ? requests : [];
+      if (!rows.length) return brandedReply('JOIN REQUESTS', ['No pending requests.']);
+      const ids = rows.map(r => r.jid || r.id).filter(Boolean);
+      return { text: brandedReply('JOIN REQUESTS', ids.map((id, i) => `${i + 1}. @${id.split('@')[0]}`)), mentions: ids };
+    }
+  },
+  acceptall: {
+    category: 'group', usage: '.acceptall', example: '.acceptall',
+    async run(ctx) {
+      const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      if (typeof ctx.sock.groupRequestParticipantsList !== 'function' || typeof ctx.sock.groupRequestParticipantsUpdate !== 'function') return brandedReply('UNAVAILABLE', ['This Baileys version does not expose group join-request actions.']);
+      const requests = await ctx.sock.groupRequestParticipantsList(ctx.chatJid);
+      const ids = (Array.isArray(requests) ? requests : []).map(r => r.jid || r.id).filter(Boolean);
+      if (!ids.length) return brandedReply('JOIN REQUESTS', ['No pending requests to accept.']);
+      let accepted = 0;
+      for (let i = 0; i < ids.length; i += 10) {
+        const result = await ctx.sock.groupRequestParticipantsUpdate(ctx.chatJid, ids.slice(i, i + 10), 'approve');
+        accepted += Array.isArray(result) ? result.filter(x => x.status === '200' || x.status === 200).length : ids.slice(i, i + 10).length;
+      }
+      return brandedReply('REQUESTS PROCESSED', [`Accepted: ${accepted} of ${ids.length}`]);
+    }
+  },
+  rejectall: {
+    category: 'group', usage: '.rejectall', example: '.rejectall',
+    async run(ctx) {
+      const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      if (typeof ctx.sock.groupRequestParticipantsList !== 'function' || typeof ctx.sock.groupRequestParticipantsUpdate !== 'function') return brandedReply('UNAVAILABLE', ['This Baileys version does not expose group join-request actions.']);
+      const requests = await ctx.sock.groupRequestParticipantsList(ctx.chatJid);
+      const ids = (Array.isArray(requests) ? requests : []).map(r => r.jid || r.id).filter(Boolean);
+      if (!ids.length) return brandedReply('JOIN REQUESTS', ['No pending requests to reject.']);
+      let rejected = 0;
+      for (let i = 0; i < ids.length; i += 10) {
+        const result = await ctx.sock.groupRequestParticipantsUpdate(ctx.chatJid, ids.slice(i, i + 10), 'reject');
+        rejected += Array.isArray(result) ? result.filter(x => x.status === '200' || x.status === 200).length : ids.slice(i, i + 10).length;
+      }
+      return brandedReply('REQUESTS PROCESSED', [`Rejected: ${rejected} of ${ids.length}`]);
+    }
+  },
   demote: {
     category: 'group', usage: '.demote (reply/mention user)', example: '.demote @user',
     async run(ctx) {
