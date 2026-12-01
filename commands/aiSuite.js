@@ -8,12 +8,12 @@ function detectLanguage(text) {
   const value = String(text || '').trim();
   if (!value) return 'No text supplied.';
   const tests = [
-    ['Arabic', /[\\u0600-\\u06FF]/g],
-    ['Russian / Cyrillic', /[\\u0400-\\u04FF]/g],
-    ['Hindi / Devanagari', /[\\u0900-\\u097F]/g],
-    ['Japanese', /[\\u3040-\\u30FF]/g],
-    ['Chinese', /[\\u4E00-\\u9FFF]/g],
-    ['Korean', /[\\uAC00-\\uD7AF]/g]
+    ['Arabic', /[\u0600-\u06FF]/g],
+    ['Russian / Cyrillic', /[\u0400-\u04FF]/g],
+    ['Hindi / Devanagari', /[\u0900-\u097F]/g],
+    ['Japanese', /[\u3040-\u30FF]/g],
+    ['Chinese', /[\u4E00-\u9FFF]/g],
+    ['Korean', /[\uAC00-\uD7AF]/g]
   ];
   const script = tests.map(([name, re]) => ({ name, count: (value.match(re) || []).length })).sort((a,b) => b.count-a.count)[0];
   if (script?.count) return `Likely language/script: ${script.name}.`;
