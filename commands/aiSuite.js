@@ -50,7 +50,8 @@ function aiCommand(name, systemPreset, exampleSuffix) {
   };
 }
 
-const commands = {\n  detectlang: { category: 'ai', usage: '.detectlang <text>', example: '.detectlang Bonjour, comment allez-vous?', async run(ctx) { const text = ctx.args.join(' ') || ctx.quotedText || ''; if (!text) return usageGuide('detectlang', '.detectlang <text>', '.detectlang Bonjour'); return brandedReply('LANGUAGE DETECTION', [detectLanguage(text)]); } },
+const commands = {
+  detectlang: { category: 'ai', usage: '.detectlang <text>', example: '.detectlang Bonjour, comment allez-vous?', async run(ctx) { const text = ctx.args.join(' ') || ctx.quotedText || ''; if (!text) return usageGuide('detectlang', '.detectlang <text>', '.detectlang Bonjour'); return brandedReply('LANGUAGE DETECTION', [detectLanguage(text)]); } },
   ai: aiCommand('ai', PRESETS.chat, 'what is the capital of Zimbabwe?'),
   chat: aiCommand('chat', PRESETS.chat, 'how are you today?'),
   gpt: aiCommand('gpt', PRESETS.chat, 'tell me a fun fact'),
