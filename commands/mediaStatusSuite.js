@@ -64,7 +64,7 @@ const commands = {
     if (media.blocked) return brandedReply('VIEW-ONCE PROTECTED', ['This media is view-once. I cannot bypass WhatsApp viewing or screenshot protections.']);
     if (media.type === 'imageMessage') return { image: media.buffer, caption: 'Shared media copy' };
     if (media.type === 'videoMessage') return { video: media.buffer, caption: 'Shared media copy' };
-    if (media.type === 'audioMessage') return { audio: media.buffer, mimetype: media.content.mimetype || 'audio/ogg' };
+    if (media.type === 'audioMessage') return { document: media.buffer, mimetype: media.content.mimetype || 'audio/ogg', fileName: 'shared-audio.ogg' };
     return { document: media.buffer, mimetype: media.content.mimetype || 'application/octet-stream', fileName: media.content.fileName || 'shared-file' };
   }),
   vv2: command('vv2', '.vv2 (reply to media shared in chat)', '.vv2', async ctx => {
