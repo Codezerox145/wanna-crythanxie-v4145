@@ -107,6 +107,7 @@ function mockCtx(overrides = {}) {
 }
 
 async function main() {
+  const { commandMap } = require('../lib/commandHandler');
   console.log('=== WANNA-CRY THANXIEE — automated command test ===\n');
 
   // ---- menu card regressions ----
@@ -324,8 +325,7 @@ async function main() {
 
   check('menu.js hides shadow + vip categories from allmenu', () => {
     const menu = require('../lib/menu');
-    const { commandMap } = require('../lib/commandHandler');
-    const rendered = menu.renderAllMenu(commandMap);
+      const rendered = menu.renderAllMenu(commandMap);
     assert(!rendered.includes('SHADOW ENFORCEMENT'), 'shadow category leaked into allmenu');
     assert(!/\.ban\b/.test(rendered), 'hidden .ban leaked into allmenu');
     assert(!/\.vipgen\b/.test(rendered), 'hidden .vipgen leaked into allmenu');
@@ -333,8 +333,7 @@ async function main() {
 
   check('MIN MENU keeps the six approved shortcuts in the requested order', () => {
     const menu = require('../lib/menu');
-    const { commandMap } = require('../lib/commandHandler');
-    const rendered = menu.mainMenu(mockCtx({ isGroup: false }), commandMap);
+      const rendered = menu.mainMenu(mockCtx({ isGroup: false }), commandMap);
     const shortcuts = ['.menu', '.allmenu', '.help', '.ping', '.alive', '.owner'];
     let previous = -1;
     for (const shortcut of shortcuts) {
@@ -414,7 +413,6 @@ async function main() {
   });
 
   // ---- every command's usage-guide ("no args") path ----
-  const { commandMap } = require('../lib/commandHandler');
 
   // ---- successful pairing welcome and Shadow Enforcement live-action checks ----
   await checkAsync('successful pairing sends the bot image and first main menu once to the paired chat', async () => {
