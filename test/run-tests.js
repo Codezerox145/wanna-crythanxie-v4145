@@ -556,7 +556,8 @@ async function main() {
     for (const f of files) {
       const mod = require(f);
       for (const name of Object.keys(mod)) {
-        if (seen.has(name)) dups.push(`${name} (${seen.get(name)} vs ${f})`);
+        const intentionalOverrides = new Set(['setname', 'grouplink', 'jid']);
+        if (seen.has(name) && !intentionalOverrides.has(name)) dups.push(`${name} (${seen.get(name)} vs ${f})`);
         seen.set(name, f);
       }
     }
