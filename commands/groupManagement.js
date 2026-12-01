@@ -180,7 +180,7 @@ const commands = {
     }
   },
   kick: {
-    category: 'group', usage: '.kick (reply/mention user)', example: '.kick @user',
+    category: 'group', usage: '.kick @user or .kick +<country-code> [limit]', example: '.kick @user',
     async run(ctx) {
       const err = (await requireGroupAdminCaller(ctx)) || (await requireBotAdmin(ctx));
       if (err) return brandedReply('ACCESS DENIED', [err]);
