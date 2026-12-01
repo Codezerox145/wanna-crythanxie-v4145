@@ -15,15 +15,28 @@ async function requireAdmin(ctx) {
 function toggleFactory(flagName, label) {
   return {
     category: 'anti',
-    usage: `.${flagName} on|off`,
-    example: `.${flagName} on`,
+    usage: `.${flagName} on [delete|warn|kick|mute]|off|status`,
+    example: `.${flagName} on delete`,
     async run(ctx) {
       const err = await requireAdmin(ctx);
       if (err) return brandedReply('ACCESS DENIED', [err]);
       const arg = (ctx.args[0] || '').toLowerCase();
-      if (arg !== 'on' && arg !== 'off') return usageGuide(flagName, `.${flagName} on|off`, `.${flagName} on`);
-      db.set('groups', `${ctx.chatJid}:${flagName}`, arg === 'on');
-      return brandedReply(label.toUpperCase(), [`${label} is now ${arg.toUpperCase()}.`]);
+      const actionKey = `${ctx.chatJid}:${flagName}:action`;
+      if (arg === 'status') {
+        const enabled = db.get('groups', `${ctx.chatJid}:${flagName}`, false);
+        const action = db.get('groups', actionKey, 'warn');
+        return brandedReply(label.toUpperCase(), [`Status: ${enabled ? 'ON' : 'OFF'}`, `Action: ${action.toUpperCase()}`]);
+      }
+      if (arg === 'off') {
+        db.set('groups', `${ctx.chatJid}:${flagName}`, false);
+        return brandedReply(label.toUpperCase(), [`${label} is now OFF.`]);
+      }
+      if (arg !== 'on') return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute]|off|status`, `.${flagName} on delete`);
+      const action = (ctx.args[1] || 'warn').toLowerCase();
+      if (!['delete', 'warn', 'kick', 'mute'].includes(action)) return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute]`, `.${flagName} on delete`);
+      db.set('groups', `${ctx.chatJid}:${flagName}`, true);
+      db.set('groups', actionKey, action);
+      return brandedReply(label.toUpperCase(), [`${label} is now ON.`, `Violation action: ${action.toUpperCase()}.`]);
     }
   };
 }
