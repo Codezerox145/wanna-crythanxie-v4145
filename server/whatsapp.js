@@ -388,8 +388,19 @@ async function startSession(options) {
             continue;
           }
           if (settings.welcomeOn) {
-            try { await sock.sendMessage(update.id, welcome.renderWelcome(update.id, groupName, participant)); }
-            catch (error) { logger.warn({ err: error }, 'Welcome send failed'); }
+            try {
+              const welcomeMessage = welcome.renderWelcome(update.id, groupName, participant);
+              const avatar = getAvatar(db);
+              if (avatar) {
+                await sock.sendMessage(update.id, {
+                  image: avatar,
+                  caption: String(welcomeMessage.text || '').slice(0, 1024),
+                  mentions: welcomeMessage.mentions || []
+                });
+              } else {
+                await sock.sendMessage(update.id, welcomeMessage);
+              }
+            } catch (error) { logger.warn({ err: error }, 'Welcome send failed'); }
           }
         }
         return;
