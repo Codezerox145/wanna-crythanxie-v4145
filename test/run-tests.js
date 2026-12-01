@@ -239,7 +239,7 @@ async function main() {
   });
 
   await checkAsync('requested group commands are registered and exposed', async () => {
-    const expected = ['promote', 'unpromote', 'grouplink', 'setname', 'gcstatus', 'leavegc', 'jid', 'tagadmins', 'warn', 'unwarn', 'acceptall', 'rejectall', 'listrequest'];
+    const expected = ['promote', 'unpromote', 'grouplink', 'setname', 'gcstatus', 'leavegc', 'jid', 'tagadmins', 'warn', 'unwarn', 'acceptall', 'rejectall', 'listrequest', 'accept', 'reject', 'confirmkick', 'confirmaccept', 'confirmreject'];
     for (const name of expected) assert(commandMap[name] && typeof commandMap[name].run === 'function', 'missing .' + name);
   });
 
@@ -549,7 +549,7 @@ async function main() {
       '../commands/botControl', '../commands/automation', '../commands/aiSuite',
       '../commands/funGames', '../commands/economy', '../commands/stickerMedia',
       '../commands/downloadMenu', '../commands/profileCommunity', '../commands/toolsInfo',
-      '../commands/bugDiagnostics', '../commands/vip', '../commands/shadowEnforcement', '../commands/accountSafety'
+      '../commands/bugDiagnostics', '../commands/vip', '../commands/shadowEnforcement', '../commands/accountSafety', '../commands/smartModeration'
     ];
     const seen = new Map();
     const dups = [];
