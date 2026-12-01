@@ -31,7 +31,7 @@ function toggleFactory(flagName, label) {
         db.set('groups', `${ctx.chatJid}:${flagName}`, false);
         return brandedReply(label.toUpperCase(), [`${label} is now OFF.`]);
       }
-      if (arg !== 'on') return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute]|off|status`, `.${flagName} on delete`);
+      if (arg !== 'on') return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute|delete+warn|delete+kick]|off|status`, `.${flagName} on delete`);
       const action = (ctx.args[1] || 'warn').toLowerCase();
       if (!['delete', 'warn', 'kick', 'mute', 'delete+warn', 'delete+kick'].includes(action)) return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute|delete+warn|delete+kick]`, `.${flagName} on delete`);
       if (action.startsWith('delete') && !ctx.isBotAdmin) return brandedReply('BOT ADMIN REQUIRED', ['Promote WANNA-CRY THANXIEE to group admin so it can delete link messages.']);
