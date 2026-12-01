@@ -55,6 +55,7 @@ WANNA-CRY THANXIEE is a WhatsApp automation project built around a Baileys-power
 | SESSION MANAGER | Handle session records and Baileys authentication state |
 | COMMAND SYSTEM | Route supported commands through reusable modules |
 | ACCOUNT SAFETY CENTRE | Apply account-scoped sending safeguards and pause controls |
+| ANTI-LINK GUARD | Per-group link removal with delete-only, warn, kick or mute actions |
 | DASHBOARD | Access supported platform and session workflows |
 | HEALTH MONITOR | Check API availability through `/health` |
 
@@ -83,8 +84,12 @@ The current documented account-safety commands are:
 | `.safetypause` / `.safetyresume` | Pause or resume outbound automation |
 | `.safetylogs` | View recent safety events |
 | `.sessioncheck` | View the current session's safety state |
+| `.antilink on delete` | Remove link messages without posting a warning (bot must be a group admin) |
+| `.antilink status` | Check the anti-link state and configured action |
 
 Safety controls reduce accidental bursts and duplicate sends. They do **not** guarantee immunity from WhatsApp restrictions. Do not use the bot for unsolicited bulk messaging.
+
+Public menus are compact for mobile screens. `.allmenu` and category menus split long command lists into sections of ten. Owner-only VIP and Shadow Enforcement commands stay out of public menu listings.
 
 ## `04` / TECHNOLOGY
 
