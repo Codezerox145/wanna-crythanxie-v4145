@@ -145,12 +145,12 @@ async function confirm(ctx, action) {
 }
 
 module.exports = {
-  kickcountry: { category: 'group', usage: '.kick +<country-code> [limit]', example: '.kick +263 10', run: previewKick },
+  kickcountry: { hidden: true, category: 'group', usage: '.kick +<country-code> [limit]', example: '.kick +263 10', run: previewKick },
   accept: { category: 'group', usage: '.accept +<country-code>', example: '.accept +263', run: (ctx) => previewRequests(ctx, 'accept') },
   reject: { category: 'group', usage: '.reject +<country-code>', example: '.reject +263', run: (ctx) => previewRequests(ctx, 'reject') },
-  acceptallcountry: { category: 'group', usage: '.acceptall', example: '.acceptall', run: (ctx) => previewRequests(ctx, 'accept', true) },
-  rejectallcountry: { category: 'group', usage: '.rejectall', example: '.rejectall', run: (ctx) => previewRequests(ctx, 'reject', true) },
-  confirmkick: { category: 'group', usage: '.confirmkick', example: '.confirmkick', run: (ctx) => confirm(ctx, 'kick') },
-  confirmaccept: { category: 'group', usage: '.confirmaccept', example: '.confirmaccept', run: (ctx) => confirm(ctx, 'accept') },
-  confirmreject: { category: 'group', usage: '.confirmreject', example: '.confirmreject', run: (ctx) => confirm(ctx, 'reject') }
+  acceptallcountry: { hidden: true, category: 'group', usage: '.acceptall', example: '.acceptall', run: (ctx) => previewRequests(ctx, 'accept', true) },
+  rejectallcountry: { hidden: true, category: 'group', usage: '.rejectall', example: '.rejectall', run: (ctx) => previewRequests(ctx, 'reject', true) },
+  confirmkick: { hidden: true, category: 'group', usage: '.confirmkick', example: '.confirmkick', run: (ctx) => confirm(ctx, 'kick') },
+  confirmaccept: { hidden: true, category: 'group', usage: '.confirmaccept', example: '.confirmaccept', run: (ctx) => confirm(ctx, 'accept') },
+  confirmreject: { hidden: true, category: 'group', usage: '.confirmreject', example: '.confirmreject', run: (ctx) => confirm(ctx, 'reject') }
 };
