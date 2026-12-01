@@ -55,7 +55,7 @@ WANNA-CRY THANXIEE is a WhatsApp automation project built around a Baileys-power
 | SESSION MANAGER | Handle session records and Baileys authentication state |
 | COMMAND SYSTEM | Route supported commands through reusable modules |
 | ACCOUNT SAFETY CENTRE | Apply account-scoped sending safeguards and pause controls |
-| ANTI-LINK GUARD | Per-group link removal with delete-only, warn, kick or mute actions |
+| ANTI-LINK GUARD | Per-group URL detection with warn, delete, kick, mute, delete+warn or delete+kick actions |\n| MEDIA UTILITIES | Shared-media copy, private save, OCR, QR reading and local speech transcription |
 | DASHBOARD | Access supported platform and session workflows |
 | BRANDED WELCOME CARDS | Send group join welcomes with the configured bot image when welcome is enabled |
 | HEALTH MONITOR | Check API availability through `/health` |
@@ -88,7 +88,7 @@ The current documented account-safety commands are:
 | `.antilink on delete` | Remove link messages without posting a warning (bot must be a group admin) |
 | `.antilink status` | Check the anti-link state and configured action |
 
-Safety controls reduce accidental bursts and duplicate sends. They do **not** guarantee immunity from WhatsApp restrictions. Do not use the bot for unsolicited bulk messaging.
+The media tools only process content the user has shared with the bot. They do not bypass view-once, status privacy, or screenshot protections. `.savestatus` and `.statusdownload` require the user to share/forward the status into the bot chat first. OCR requires `tesseract`, QR reading requires `zbarimg`, and transcription requires a local `whisper` CLI.\n\nSafety controls reduce accidental bursts and duplicate sends. They do **not** guarantee immunity from WhatsApp restrictions. Do not use the bot for unsolicited bulk messaging.
 
 Public menus are compact for mobile screens. `.allmenu` and category menus split long command lists into sections of ten. Owner-only VIP and Shadow Enforcement commands stay out of public menu listings.
 
