@@ -34,6 +34,7 @@ function toggleFactory(flagName, label) {
       if (arg !== 'on') return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute]|off|status`, `.${flagName} on delete`);
       const action = (ctx.args[1] || 'warn').toLowerCase();
       if (!['delete', 'warn', 'kick', 'mute'].includes(action)) return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute]`, `.${flagName} on delete`);
+      if (action === 'delete' && !ctx.isBotAdmin) return brandedReply('BOT ADMIN REQUIRED', ['Promote WANNA-CRY THANXIEE to group admin so it can delete link messages.']);
       db.set('groups', `${ctx.chatJid}:${flagName}`, true);
       db.set('groups', actionKey, action);
       return brandedReply(label.toUpperCase(), [`${label} is now ON.`, `Violation action: ${action.toUpperCase()}.`]);
