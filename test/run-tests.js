@@ -170,7 +170,7 @@ async function main() {
     const filters = require('../lib/filters');
     const group = 'antilink-delete-test@g.us';
     const sender = '263722222222@s.whatsapp.net';
-    const ctx = mockCtx({ isGroup: true, isAdmin: true, chatJid: group, sender, args: ['on', 'delete'] });
+    const ctx = mockCtx({ isGroup: true, isAdmin: true, isBotAdmin: true, chatJid: group, sender, args: ['on', 'delete'] });
     await anti.antilink.run(ctx);
     assert.strictEqual(db.get('groups', group + ':antilink', false), true);
     assert.strictEqual(db.get('groups', group + ':antilink:action', ''), 'delete');
