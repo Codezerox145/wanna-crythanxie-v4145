@@ -7,7 +7,7 @@
     "api": "node server/index.js",
     "start": "npm run api",
     "test": "node --check server/index.js && node --check server/whatsapp.js && node --check server/safety.js && node --check lib/db.js && npm run test:commands && node test/safety.js && node test/api-integration.js",
-    "test:commands": "node --check lib/brand.js && node --check lib/gemini.js && node --check lib/commandHandler.js && node --check commands/aiSuite.js && node --check commands/expandedSuite.js && node test/run-tests.js"
+    "test:commands": "node --check lib/brand.js && node --check lib/gemini.js && node --check lib/commandHandler.js && node --check commands/aiSuite.js && node --check commands/expandedSuite.js && node --check commands/smartModeration.js && node test/run-tests.js && node test/smart-moderation.js"
   },
   "engines": {
     "node": ">=20 <23"
