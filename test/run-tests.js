@@ -185,6 +185,41 @@ async function main() {
     db.del('groups', group + ':antilink:action');
   });
 
+  await checkAsync('antilink detects common, shortened, naked and obfuscated URLs in text and captions', async () => {
+    const filters = require('../lib/filters');
+    const samples = [
+      'https://example.com/path',
+      'www.example.com',
+      'example.com',
+      'chat.whatsapp.com/AbCd123',
+      'bit.ly/abc123',
+      'tinyurl.com/abc',
+      'hxxps://example[.]com/path',
+      'visit example dot com today'
+    ];
+    for (const text of samples) {
+      assert.strictEqual(filters.hasLink({ conversation: text }), true, 'missed: ' + text);
+    }
+    assert.strictEqual(filters.hasLink({ imageMessage: { caption: 'see https://example.com' } }), true);
+    assert.strictEqual(filters.hasLink({ conversation: 'This is an ordinary message with no URL.' }), false);
+  });
+
+  await checkAsync('requested group commands are registered and exposed', async () => {
+    const expected = ['promote', 'unpromote', 'grouplink', 'setname', 'gcstatus', 'leavegc', 'jid', 'tagadmins', 'warn', 'unwarn', 'acceptall', 'rejectall', 'listrequest'];
+    for (const name of expected) assert(commandMap[name] && typeof commandMap[name].run === 'function', 'missing .' + name);
+  });
+
+  await checkAsync('group invite, group status and JID commands return real group data', async () => {
+    const group = '12345-group@g.us';
+    const ctx = mockCtx({ chatJid: group, isGroup: true, isAdmin: true, isBotAdmin: true, args: [] });
+    const invite = await commandMap.grouplink.run(ctx);
+    assert(invite.includes('https://chat.whatsapp.com/MOCKCODE123'));
+    const status = await commandMap.gcstatus.run(ctx);
+    assert(status.includes('Test Group'));
+    const jid = await commandMap.jid.run(ctx);
+    assert(jid.includes(group));
+  });
+
   // ---- lib sanity ----
   check('brand.js renders a card', () => {
     const { brandedReply } = require('../lib/brand');
