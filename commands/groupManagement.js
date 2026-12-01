@@ -39,6 +39,19 @@ const commands = {
       return brandedReply('PROMOTED', [`@${target.split('@')[0]} is now a group admin.`]);
     }
   },
+  unmuteuser: {
+    category: 'group', usage: '.unmuteuser (reply/mention user)', example: '.unmuteuser @user',
+    async run(ctx) {
+      const err = await requireGroupAdminCaller(ctx);
+      if (err) return brandedReply('ACCESS DENIED', [err]);
+      const target = targetFromCtx(ctx);
+      if (!target) return usageGuide('unmuteuser', '.unmuteuser (reply/mention user)', '.unmuteuser @user');
+      const key = `${ctx.chatJid}:muted`;
+      const muted = db.get('groups', key, []).filter(jid => jid !== target);
+      db.set('groups', key, muted);
+      return brandedReply('MEMBER UNMUTED', [`@${target.split('@')[0]} can send messages again.`]);
+    }
+  },
   unpromote: {
     category: 'group', usage: '.unpromote (reply/mention user)', example: '.unpromote @user',
     async run(ctx) {
