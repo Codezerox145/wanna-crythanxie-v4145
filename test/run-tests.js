@@ -110,15 +110,15 @@ async function main() {
   console.log('=== WANNA-CRY THANXIEE — automated command test ===\n');
 
   // ---- menu card regressions ----
-  check('MIN MENU uses the requested compact THANXIEE layout and pairing shortcuts', () => {
+  check('MIN MENU is compact, mobile-readable and contains the approved quick commands', () => {
     const menu = require('../lib/menu');
     const card = menu.mainMenu({ sender: '263711111111@s.whatsapp.net', isGroup: false }, {});
     assert.strictEqual(card.menuCard, true);
     assert(card.caption.includes('〔 WANNA-CRY THANXIEE · v20.2.2 〕'));
-    assert(card.caption.includes('Status'));
-    assert(card.caption.includes('Owner'));
-    assert(card.caption.includes('.pair'));
-    assert(card.caption.includes('.allmenu'));
+    for (const command of ['.menu', '.allmenu', '.help', '.ping', '.alive', '.owner']) assert(card.caption.includes(command));
+    for (const removed of ['.setmenuimage', '.resetmenuimage', '.pair', 'Send any menu command']) assert(!card.caption.includes(removed));
+    assert(card.caption.includes('Powered by THANXIEE DEV'));
+    assert(card.caption.includes('wanna-crythanxie-v4145-loch.vercel.app'));
   });
 
   check('ALLMENU lists every public command in categorized image-card sections', () => {
@@ -162,6 +162,27 @@ async function main() {
     welcome.setGroupSetting(group, { welcomeOn: false });
     assert.strictEqual(welcome.getGroupSettings(group).welcomeOn, false);
     db.del('groups', group);
+  });
+
+  await checkAsync('antilink on delete removes link messages without posting a warning', async () => {
+    const db = require('../lib/db');
+    const anti = require('../commands/antiSuite');
+    const filters = require('../lib/filters');
+    const group = 'antilink-delete-test@g.us';
+    const sender = '263711111111@s.whatsapp.net';
+    const ctx = mockCtx({ isGroup: true, isAdmin: true, chatJid: group, sender, args: ['on', 'delete'] });
+    await anti.antilink.run(ctx);
+    assert.strictEqual(db.get('groups', group + ':antilink', false), true);
+    assert.strictEqual(db.get('groups', group + ':antilink:action', ''), 'delete');
+    const msg = { key: { id: 'link-test', remoteJid: group, participant: sender }, message: { conversation: 'https://example.com' } };
+    const violation = filters.checkViolations(group, msg, sender, false);
+    assert.strictEqual(violation, 'antilink: link posted');
+    const sent = [];
+    await filters.enforce({ async sendMessage(jid, payload) { sent.push(payload); } }, group, msg, sender, violation);
+    assert.strictEqual(sent.length, 1);
+    assert.strictEqual(sent[0].delete.id, 'link-test');
+    db.del('groups', group + ':antilink');
+    db.del('groups', group + ':antilink:action');
   });
 
   // ---- lib sanity ----
@@ -225,11 +246,11 @@ async function main() {
     process.env.OWNER_NUMBERS = original;
   });
 
-  check('menu.js renders the compact category shortcuts', () => {
+  check('menu.js keeps category shortcuts in the full directory, not the mini menu', () => {
     const menu = require('../lib/menu');
     assert.strictEqual(menu.CATEGORIES.length, 10);
-    const rendered = menu.mainMenu(mockCtx({ isGroup: false }), require('../lib/commandHandler').commandMap);
-    menu.CATEGORIES.forEach((c) => assert(rendered.includes(c.cmd), `missing ${c.cmd} in MIN MENU`));
+    const rendered = menu.renderAllMenu(require('../lib/commandHandler').commandMap);
+    menu.CATEGORIES.forEach((category) => assert(rendered.includes(category.title), `missing ${category.title} in ALLMENU`));
   });
 
   check('menu.js hides shadow + vip categories from allmenu', () => {
@@ -241,18 +262,18 @@ async function main() {
     assert(!/\.vipgen\b/.test(rendered), 'hidden .vipgen leaked into allmenu');
   });
 
-  check('MIN MENU contains the approved shortcuts in the requested order', () => {
+  check('MIN MENU keeps the six approved shortcuts in the requested order', () => {
     const menu = require('../lib/menu');
     const { commandMap } = require('../lib/commandHandler');
     const rendered = menu.mainMenu(mockCtx({ isGroup: false }), commandMap);
-    const shortcuts = ['.groupmenu', '.securitymenu', '.botmenu', '.aimenu', '.downloadmenu', '.mediamenu', '.utilitymenu', '.communitymenu', '.channelmenu', '.diagmenu', '.allmenu'];
+    const shortcuts = ['.menu', '.allmenu', '.help', '.ping', '.alive', '.owner'];
     let previous = -1;
     for (const shortcut of shortcuts) {
       const position = rendered.indexOf(shortcut);
       assert(position > previous, 'shortcut missing or out of order: ' + shortcut);
       previous = position;
     }
-    assert(rendered.includes('Active'));
+    assert(rendered.includes('Runtime'));
     assert(rendered.includes('Cmds'));
   });
 
