@@ -204,6 +204,40 @@ async function main() {
     assert.strictEqual(filters.hasLink({ conversation: 'This is an ordinary message with no URL.' }), false);
   });
 
+  await checkAsync('antilink warn preserves the link while delete removes it and mute blocks later posts', async () => {
+    const db = require('../lib/db');
+    const filters = require('../lib/filters');
+    const group = 'antilink-actions-test@g.us';
+    const sender = '263733333333@s.whatsapp.net';
+    const msg = { key: { id: 'action-test', remoteJid: group, participant: sender }, message: { conversation: 'https://example.com' } };
+
+    db.set('groups', group + ':antilink', true);
+    db.set('groups', group + ':antilink:action', 'warn');
+    let sent = [];
+    await filters.enforce({ async sendMessage(jid, payload) { sent.push(payload); } }, group, msg, sender, 'antilink: link posted');
+    assert.strictEqual(sent.length, 1);
+    assert(!sent[0].delete, 'warn should not delete the link message');
+
+    db.set('groups', group + ':antilink:action', 'delete');
+    sent = [];
+    await filters.enforce({ async sendMessage(jid, payload) { sent.push(payload); } }, group, msg, sender, 'antilink: link posted');
+    assert.strictEqual(sent.length, 1);
+    assert.strictEqual(sent[0].delete.id, 'action-test');
+
+    db.set('groups', group + ':antilink:action', 'mute');
+    sent = [];
+    await filters.enforce({ async sendMessage(jid, payload) { sent.push(payload); } }, group, msg, sender, 'antilink: link posted');
+    assert(db.get('groups', group + ':muted', []).includes(sender));
+    assert.strictEqual(filters.checkViolations(group, { message: { conversation: 'ordinary follow-up' } }, sender, false), 'muted: member is muted');
+
+    const ctx = mockCtx({ chatJid: group, isGroup: true, sender: '263780706629@s.whatsapp.net', isOwner: true, mentions: [sender], args: ['@263733333333'] });
+    const result = await commandMap.unmuteuser.run(ctx);
+    assert(result.includes('MEMBER UNMUTED'));
+    assert(!db.get('groups', group + ':muted', []).includes(sender));
+    db.del('groups', group + ':antilink');
+    db.del('groups', group + ':antilink:action');
+  });
+
   await checkAsync('requested group commands are registered and exposed', async () => {
     const expected = ['promote', 'unpromote', 'grouplink', 'setname', 'gcstatus', 'leavegc', 'jid', 'tagadmins', 'warn', 'unwarn', 'acceptall', 'rejectall', 'listrequest'];
     for (const name of expected) assert(commandMap[name] && typeof commandMap[name].run === 'function', 'missing .' + name);
