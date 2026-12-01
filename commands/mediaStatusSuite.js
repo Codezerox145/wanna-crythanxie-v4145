@@ -79,7 +79,6 @@ const commands = {
     if (media.blocked) return brandedReply('SAVE BLOCKED', ['View-once content is not eligible for saving.']);
     const ownJid = ctx.sock?.user?.id;
     if (!ownJid) return brandedReply('SAVE UNAVAILABLE', ['Could not identify this bot session private chat.']);
-    const caption = brandedReply('SAVED MEDIA', ['A copy of the media you shared has been sent to this bot account chat.']);
     try {
       const payload = media.type === 'imageMessage' ? { image: media.buffer } :
         media.type === 'videoMessage' ? { video: media.buffer } :
@@ -89,6 +88,7 @@ const commands = {
       return brandedReply('SAVED', ['A private copy was sent to the paired account chat.']);
     } catch (_) { return brandedReply('SAVE FAILED', ['Could not send the media copy to the paired account chat.']); }
   }),
+  statusdownload: command('statusdownload', '.statusdownload (reply to a status you are allowed to share)', '.statusdownload', async ctx => commands.savestatus.run(ctx)),
   savestatus: command('savestatus', '.savestatus (reply to a status you are allowed to share)', '.savestatus', async ctx => {
     const media = await getBuffer(ctx);
     if (!media) return brandedReply('STATUS SAVE', ['Share or forward the status into your chat first, then reply to that shared media with .savestatus.']);
@@ -146,16 +146,13 @@ const commands = {
       try { fs.unlinkSync(inPath.replace(/\.bin$/, '.txt')); } catch (_) {}
     }
   }),
-  caption: command('caption', '.caption <image description request> (reply to an image)', '.caption describe this image', async ctx => {
-    const prompt = safeText(ctx) || 'Write a concise, accessible caption for this image.';
-    const media = await getBuffer(ctx);
-    if (!media) return usageGuide('caption', '.caption [instruction] (reply to an image)', '.caption describe this image');
-    if (media.blocked) return brandedReply('CAPTION BLOCKED', ['View-once media is not processed.']);
-    if (media.type !== 'imageMessage') return brandedReply('IMAGE REQUIRED', ['Reply to a normal image.']);
+  caption: command('caption', '.caption <description>', '.caption sunset over the mountains', async ctx => {
+    const prompt = safeText(ctx);
+    if (!prompt) return usageGuide('caption', '.caption <description>', '.caption sunset over the mountains');
     try {
-      const answer = await askGemini(`${prompt}\n\nImage metadata: ${JSON.stringify({ mimetype: media.content.mimetype, width: media.content.width, height: media.content.height })}. Do not claim to see image pixels; write a neutral caption template based only on metadata.`, PRESETS.chat);
-      return brandedReply('IMAGE CAPTION', [answer]);
-    } catch (_) { return brandedReply('AI UNAVAILABLE', ['Image captioning needs a configured vision-capable model.']); }
+      const answer = await askGemini('Write one concise, engaging social-media caption for this user-provided description. Do not invent visual details: ' + prompt, PRESETS.chat);
+      return brandedReply('CAPTION', [answer]);
+    } catch (_) { return brandedReply('AI UNAVAILABLE', ['Caption writing needs the AI service configured.']); }
   })
 };
 
