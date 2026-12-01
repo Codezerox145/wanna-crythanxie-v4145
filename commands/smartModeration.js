@@ -6,8 +6,8 @@ const { brandedReply, usageGuide } = require('../lib/brand');
 const { isGroupAdmin } = require('../lib/permissions');
 
 const PENDING_KEY = (group) => `${group}:pendingBulkModeration`;
-const PHONE_JID = /^([1-9]\\d{5,14})@s\\.whatsapp\\.net$/;
-const COUNTRY_CODE = /^\\+[1-9]\\d{0,3}$/;
+const PHONE_JID = /^([1-9]\d{5,14})@s\.whatsapp\.net$/;
+const COUNTRY_CODE = /^\+[1-9]\d{0,3}$/;
 const MAX_BATCH = 10;
 const EXPIRES_MS = 5 * 60 * 1000;
 
