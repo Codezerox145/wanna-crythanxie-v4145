@@ -57,6 +57,7 @@ WANNA-CRY THANXIEE is a WhatsApp automation project built around a Baileys-power
 | ACCOUNT SAFETY CENTRE | Apply account-scoped sending safeguards and pause controls |
 | ANTI-LINK GUARD | Per-group link removal with delete-only, warn, kick or mute actions |
 | DASHBOARD | Access supported platform and session workflows |
+| BRANDED WELCOME CARDS | Send group join welcomes with the configured bot image when welcome is enabled |
 | HEALTH MONITOR | Check API availability through `/health` |
 
 ### VIP ACCESS
