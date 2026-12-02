@@ -186,6 +186,35 @@ async function main() {
     db.del('groups', group + ':antilink:action');
   });
 
+  await checkAsync('antilink kick requires bot admin and reports Baileys participant removal failures', async () => {
+    const db = require('../lib/db');
+    const anti = require('../commands/antiSuite');
+    const filters = require('../lib/filters');
+    const group = 'antilink-kick-permissions-test@g.us';
+    const sender = '263733333333@s.whatsapp.net';
+    const denied = await anti.antilink.run(mockCtx({ isGroup:true, isBotAdmin:false, chatJid:group, sender:'263780706629@s.whatsapp.net', args:['on','kick'] }));
+    assert(denied.includes('BOT ADMIN REQUIRED'));
+    assert.strictEqual(db.get('groups', group + ':antilink', false), false);
+
+    await anti.antilink.run(mockCtx({ isGroup:true, isBotAdmin:true, chatJid:group, sender:'263780706629@s.whatsapp.net', args:['on','kick'] }));
+    assert.strictEqual(db.get('groups', group + ':antilink:action', ''), 'kick');
+    const msg = { key:{ id:'kick-result-test', remoteJid:group, participant:sender }, message:{ conversation:'https://example.com' } };
+    const violation = filters.checkViolations(group,msg,sender,false);
+    let removals = 0;
+    let sent = [];
+    await filters.enforce({ async sendMessage(jid,payload){sent.push(payload);}, async groupParticipantsUpdate(jid,participants,action){removals++;assert.deepStrictEqual(participants,[sender]);assert.strictEqual(action,'remove');return [{jid:sender,status:'200'}];} },group,msg,sender,violation);
+    assert.strictEqual(removals,1);
+    assert.strictEqual(sent.length,0,'successful kick should not need a warning message');
+
+    sent=[];
+    await filters.enforce({ async sendMessage(jid,payload){sent.push(payload);}, async groupParticipantsUpdate(){return [{jid:sender,status:'403'}];} },group,msg,sender,violation);
+    assert.strictEqual(sent.length,1,'failed removal must be visible');
+    assert.match(sent[0].text,/Member removal : FAILED/);
+
+    db.del('groups',group + ':antilink');
+    db.del('groups',group + ':antilink:action');
+  });
+
   await checkAsync('antilink detects common, shortened, naked and obfuscated URLs in text and captions', async () => {
     const filters = require('../lib/filters');
     const samples = [
