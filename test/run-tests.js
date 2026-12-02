@@ -204,12 +204,13 @@ async function main() {
     let sent = [];
     await filters.enforce({ async sendMessage(jid,payload){sent.push(payload);}, async groupParticipantsUpdate(jid,participants,action){removals++;assert.deepStrictEqual(participants,[sender]);assert.strictEqual(action,'remove');return [{jid:sender,status:'200'}];} },group,msg,sender,violation);
     assert.strictEqual(removals,1);
-    assert.strictEqual(sent.length,0,'successful kick should not need a warning message');
+    assert.strictEqual(sent.length,1,'successful kick should delete the link post');
+    assert.strictEqual(sent[0].delete.id,'kick-result-test');
 
     sent=[];
     await filters.enforce({ async sendMessage(jid,payload){sent.push(payload);}, async groupParticipantsUpdate(){return [{jid:sender,status:'403'}];} },group,msg,sender,violation);
-    assert.strictEqual(sent.length,1,'failed removal must be visible');
-    assert.match(sent[0].text,/Member removal : FAILED/);
+    assert.strictEqual(sent.length,2,'failed removal must still report the failure after deleting the link');
+    assert.match(sent[1].text,/Member removal : FAILED/);
 
     db.del('groups',group + ':antilink');
     db.del('groups',group + ':antilink:action');
