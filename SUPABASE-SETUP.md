@@ -32,7 +32,7 @@ The API keeps a local working cache for compatibility with the existing synchron
 
 ## Free-plan notes
 
-Supabase Free currently includes 500 MB database size per project and can pause projects after a week of low activity. The database retains its data when paused, but the bot cannot restore sessions until the project is resumed. Keep an independent backup of your encryption secret: without it, encrypted session records cannot be decrypted.
+Supabase Free currently includes 500 MB database size per project and can pause projects after a week of low activity. The database retains its data when paused, but the bot cannot restore sessions until the project is resumed. Keep independent backups of both `PERSISTENCE_ENCRYPTION_KEY` and `JWT_SECRET`: without the first, Supabase records cannot be decrypted; changing the second also makes the existing encrypted dashboard message archive unreadable.
 
 ## Security
 
