@@ -1,5 +1,5 @@
-WANNA-CRY THANXIEE v20.2.1 — COMMAND MANIFEST
-Registered unique handlers: 430
+WANNA-CRY THANXIEE v20.2.3 — COMMAND MANIFEST
+Registered unique handlers: 437
 
 [AI] (18)
 .ai
@@ -281,9 +281,16 @@ Registered unique handlers: 430
 .tagadmins
 .tagall
 .unmute
+.unmuteuser
+.unpromote
 .unwarn
 .warn
 .welcome
+.gcstatus
+.leavegc
+.listrequest
+.acceptall
+.rejectall
 
 [GROUPSET] (20)
 .close
