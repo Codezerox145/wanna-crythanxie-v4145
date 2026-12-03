@@ -266,6 +266,7 @@ async function startSession(options) {
   fs.mkdirSync(dataDir, { recursive: true });
 
   const state = await useMultiFileAuthState(authDir);
+  await syncAuthFiles(id, authDir); // migrate any pre-existing local auth files on first boot
   // Capture this before Baileys mutates creds during a fresh pairing. Existing
   // linked devices start registered and must not receive the first-pair welcome again.
   const wasRegisteredAtStart = Boolean(state.state.creds.registered);
