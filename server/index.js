@@ -12,8 +12,10 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const whatsapp = require('./whatsapp');
 const safety = require('./safety');
+const persistence = require('../lib/supabase-persistence');
 
 const app = express();
+let server = null;
 const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 3000);
 const DATA_DIR = path.resolve(process.env.PLATFORM_DATA_DIR || './platform_data');
 const SESSION_DIR = path.join(DATA_DIR, 'sessions');
@@ -58,6 +60,8 @@ function writeStore(name, value) {
   }
   fs.writeFileSync(temp, serialized, { mode: 0o600 });
   fs.renameSync(temp, file);
+  persistence.put('platform:' + name + '.json', serialized)
+    .catch(error => console.error('[persistence] Platform data sync failed:', name, error.message));
 }
 function isOwnerEmail(email) {
   const owners = (process.env.OWNER_EMAILS || '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
@@ -132,6 +136,7 @@ app.get('/health', (_req, res) => res.json({
   ok: true, status: 'ok', service: SERVICE, version: require('../package.json').version,
   worker_connected: whatsapp.runningCount() > 0,
   active_workers: whatsapp.runningCount(),
+  persistence: persistence.isEnabled() ? 'supabase' : 'local',
   timestamp: new Date().toISOString()
 }));
 
@@ -209,6 +214,8 @@ app.post('/sessions', auth, async (req, res) => {
   if (existingSession) {
     if (existingSession.user_id === req.user.id && ['error', 'logged_out'].includes(existingSession.status)) {
       await whatsapp.stopSession(existingSession.id);
+      await persistence.deletePrefix('auth:' + existingSession.id + ':');
+      await persistence.deletePrefix('bot:' + existingSession.id + ':');
       sessions.splice(sessions.indexOf(existingSession), 1);
       writeStore('sessions', sessions);
       fs.rmSync(path.join(SESSION_DIR, existingSession.id), { recursive: true, force: true });
@@ -271,6 +278,7 @@ app.delete('/sessions/:id', auth, async (req, res) => {
   if (index < 0) return res.status(404).json({ error: 'Session not found.' });
   const session = sessions[index];
   await whatsapp.logoutSession(session.id);
+  await persistence.deletePrefix('bot:' + session.id + ':');
   sessions.splice(index, 1);
   writeStore('sessions', sessions);
   fs.rmSync(path.join(SESSION_DIR, session.id), { recursive: true, force: true });
@@ -618,27 +626,56 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: 'An unexpected API error occurred.' });
 });
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(SERVICE + ' listening on port ' + PORT);
+async function boot() {
+  const restored = await persistence.init();
+  // Restore durable platform records before any API route can read local caches.
+  for (const [recordKey, contents] of restored.entries()) {
+    if (!recordKey.startsWith('platform:')) continue;
+    const filename = recordKey.slice('platform:'.length);
+    if (!/^[a-z0-9_-]+\\.json$/i.test(filename)) continue;
+    fs.writeFileSync(path.join(DATA_DIR, filename), contents, { mode: 0o600 });
+  }
+  // Import pre-existing local JSON stores on the first Supabase-enabled boot.
+  for (const filename of fs.readdirSync(DATA_DIR).filter(name => /^[a-z0-9_-]+\\.json$/i.test(name))) {
+    const recordKey = 'platform:' + filename;
+    if (!restored.has(recordKey)) persistence.put(recordKey, fs.readFileSync(path.join(DATA_DIR, filename), 'utf8'));
+  }
+
   const saved = readStore('sessions', []);
   for (const session of saved) {
-    if (!['online', 'reconnecting', 'connecting'].includes(session.status)) continue;
     const paths = sessionPaths(session.id);
-    if (!fs.existsSync(path.join(paths.authDir, 'creds.json'))) continue;
-    const ownerUser = readStore('users', []).find(user => user.id === session.user_id);
-    whatsapp.startSession({
-      id: session.id, phoneNumber: session.phone_number, ...paths,
-      accountId: session.user_id, accountRole: isOwnerEmail(ownerUser?.email) ? 'owner' : 'user',
-      onUpdate: patch => updateSession(session.id, patch),
-      onMessage: message => recordMessage(message)
-    }).catch(error => updateSession(session.id, { status: 'error', error: String(error.message || 'Reconnect failed.').slice(0, 200) }));
+    await persistence.hydratePrefix('bot:' + session.id + ':', paths.dataDir);
+    await persistence.persistDirectory('bot:' + session.id + ':', paths.dataDir);
   }
+  await persistence.flush();
+
+  server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(SERVICE + ' listening on port ' + PORT);
+    for (const session of saved) {
+      if (!['online', 'reconnecting', 'connecting'].includes(session.status)) continue;
+      const paths = sessionPaths(session.id);
+      const ownerUser = readStore('users', []).find(user => user.id === session.user_id);
+      whatsapp.startSession({
+        id: session.id, phoneNumber: session.phone_number, ...paths,
+        accountId: session.user_id, accountRole: isOwnerEmail(ownerUser?.email) ? 'owner' : 'user',
+        onUpdate: patch => updateSession(session.id, patch),
+        onMessage: message => recordMessage(message)
+      }).catch(error => updateSession(session.id, { status: 'error', error: String(error.message || 'Reconnect failed.').slice(0, 200) }));
+    }
+  });
+}
+
+boot().catch(error => {
+  console.error('Startup persistence initialization failed:', error.message);
+  process.exit(1);
 });
 
 function shutdown(signal) {
   console.log('Received ' + signal + ', closing WhatsApp sessions.');
   const sessions = readStore('sessions', []);
-  Promise.all(sessions.map(session => whatsapp.stopSession(session.id))).finally(() => server.close(() => process.exit(0)));
+  Promise.all(sessions.map(session => whatsapp.stopSession(session.id)))
+    .then(() => persistence.flush())
+    .finally(() => server?.close(() => process.exit(0)));
   setTimeout(() => process.exit(1), 10000).unref();
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
