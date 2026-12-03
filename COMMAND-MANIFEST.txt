@@ -243,7 +243,7 @@ Registered unique handlers: 437
 .tictactoe
 .truth
 
-[GROUP] (40)
+[GROUP] (47)
 .add
 .admins
 .announce
