@@ -130,8 +130,13 @@ async function processIncoming(sock, session, message) {
     }
     const participants = groupMetadata?.participants || [];
     const baseJid = value => String(value || '').split(':')[0];
-    const senderEntry = participants.find(p => baseJid(p.id || p.jid) === baseJid(sender));
-    const botEntry = participants.find(p => baseJid(p.id || p.jid) === baseJid(sock.user?.id));
+    const identitySet = values => new Set(values.filter(Boolean).map(baseJid));
+    const senderIds = identitySet([sender]);
+    const botIds = identitySet([sock.user?.id, sock.user?.lid, sock.user?.phoneNumber]);
+    const participantIds = participant => identitySet([participant?.id, participant?.jid, participant?.lid, participant?.phoneNumber]);
+    const intersects = (left, right) => [...left].some(value => right.has(value));
+    const senderEntry = participants.find(p => intersects(participantIds(p), senderIds));
+    const botEntry = participants.find(p => intersects(participantIds(p), botIds));
     const senderIsAdmin = Boolean(senderEntry?.admin);
 
     // Security pipeline: scan hostile payloads first, then enforce group filters,

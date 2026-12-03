@@ -34,7 +34,7 @@ function toggleFactory(flagName, label) {
       if (arg !== 'on') return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute|delete+warn|delete+kick]|off|status`, `.${flagName} on delete`);
       const action = (ctx.args[1] || 'warn').toLowerCase();
       if (!['delete', 'warn', 'kick', 'mute', 'delete+warn', 'delete+kick'].includes(action)) return usageGuide(flagName, `.${flagName} on [delete|warn|kick|mute|delete+warn|delete+kick]`, `.${flagName} on delete`);
-      if (action.startsWith('delete') && !ctx.isBotAdmin) return brandedReply('BOT ADMIN REQUIRED', ['Promote WANNA-CRY THANXIEE to group admin so it can delete link messages.']);
+      if ((action.startsWith('delete') || action === 'kick') && !ctx.isBotAdmin) return brandedReply('BOT ADMIN REQUIRED', ['Promote WANNA-CRY THANXIEE to group admin so it can delete link messages.']);
       db.set('groups', `${ctx.chatJid}:${flagName}`, true);
       db.set('groups', actionKey, action);
       return brandedReply(label.toUpperCase(), [`${label} is now ON.`, `Violation action: ${action.toUpperCase()}.`]);
