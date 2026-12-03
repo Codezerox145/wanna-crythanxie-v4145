@@ -17,6 +17,7 @@ const {
 
 const active = new Map();
 const safety = require('./safety');
+const persistence = require('../lib/supabase-persistence');
 const logger = pino({ level: process.env.BAILEYS_LOG_LEVEL || 'warn' });
 const root = path.resolve(__dirname, '..');
 const avatarPath = path.join(root, 'bot-avatar.jpg');
@@ -252,9 +253,15 @@ async function sendPairingWelcome(sock, db, ownJid) {
   }
 }
 
+async function syncAuthFiles(id, authDir) {
+  try { return await persistence.persistDirectory('auth:' + id + ':', authDir); }
+  catch (error) { logger.warn({ err: error, sessionId: id }, 'WhatsApp session backup to Supabase failed'); return 0; }
+}
+
 async function startSession(options) {
   const { id, phoneNumber, authDir, dataDir, onUpdate, onMessage, accountId, accountRole = 'user' } = options;
   if (active.has(id)) return active.get(id).ready;
+  await persistence.hydratePrefix('auth:' + id + ':', authDir);
   fs.mkdirSync(authDir, { recursive: true });
   fs.mkdirSync(dataDir, { recursive: true });
 
@@ -321,7 +328,7 @@ async function startSession(options) {
   const entry = {
     id, sock, authDir, dataDir, accountId, accountRole, phoneNumber: String(phoneNumber || '').replace(/\D/g, ''),
     onUpdate, onMessage, reconnectTimer: null, schedulerTimer: null,
-    closing: false, ready: null, pairingRequested: false, messageQueues: new Map(),
+    closing: false, ready: null, pairingRequested: false, messageQueues: new Map(), authSyncTimer: null,
     reconnectAttempts: Math.max(0, Number(options.reconnectAttempts) || 0),
     resolveReady: null, rejectReady: null
   };
@@ -333,7 +340,15 @@ async function startSession(options) {
     entry.rejectReady = error => { clearTimeout(timeout); reject(error); };
   });
 
-  sock.ev.on('creds.update', state.saveCreds);
+  sock.ev.on('creds.update', () => {
+    Promise.resolve(state.saveCreds())
+      .then(() => syncAuthFiles(id, authDir))
+      .catch(error => logger.warn({ err: error, sessionId: id }, 'WhatsApp credentials could not be saved to Supabase'));
+  });
+  entry.authSyncTimer = setInterval(() => {
+    syncAuthFiles(id, authDir).catch(error => logger.warn({ err: error, sessionId: id }, 'Periodic WhatsApp session backup failed'));
+  }, 12000);
+  entry.authSyncTimer.unref?.();
   const dbForSchedules = require('../lib/db');
   const { brandedReply } = require('../lib/brand');
   const scheduler = require('../lib/scheduler');
@@ -453,6 +468,8 @@ async function startSession(options) {
     }
 
     if (connection === 'close' && !entry.closing) {
+      clearInterval(entry.authSyncTimer);
+      syncAuthFiles(id, authDir).catch(() => {});
       safety.detachSocket(id);
       const disconnectError = lastDisconnect?.error;
       const statusCode = disconnectError?.output?.statusCode || disconnectError?.statusCode || null;
@@ -469,6 +486,7 @@ async function startSession(options) {
         error: loggedOut ? 'WhatsApp logged this device out. Start a new pairing session.' : null
       });
       if (loggedOut) {
+        persistence.deletePrefix('auth:' + id + ':').catch(error => logger.warn({ err: error, sessionId: id }, 'Could not remove logged-out session backup'));
         entry.rejectReady?.(new Error('WhatsApp logged this device out. Start a new pairing session.'));
       } else {
         clearTimeout(entry.reconnectTimer);
@@ -492,6 +510,8 @@ async function startSession(options) {
     entry.closing = true;
     clearTimeout(entry.reconnectTimer);
     clearInterval(entry.schedulerTimer);
+    clearInterval(entry.authSyncTimer);
+    await syncAuthFiles(id, authDir);
     active.delete(id);
     safety.detachSocket(id);
     try { sock.end(error); } catch (_) {}
@@ -504,6 +524,9 @@ async function stopSession(id) {
   if (!entry) return false;
   entry.closing = true;
   clearTimeout(entry.reconnectTimer);
+  clearInterval(entry.schedulerTimer);
+  clearInterval(entry.authSyncTimer);
+  await syncAuthFiles(id, entry.authDir);
   active.delete(id);
   safety.detachSocket(id);
   try { entry.sock.end(new Error('Session stopped by account owner')); } catch (_) {}
@@ -516,10 +539,12 @@ async function logoutSession(id) {
   entry.closing = true;
   clearTimeout(entry.reconnectTimer);
   clearInterval(entry.schedulerTimer);
+  clearInterval(entry.authSyncTimer);
   active.delete(id);
   safety.detachSocket(id);
   try { await entry.sock.logout(); }
   catch (_) { try { entry.sock.end(new Error('Session unlinked by account owner')); } catch (_) {} }
+  await persistence.deletePrefix('auth:' + id + ':');
   return true;
 }
 
