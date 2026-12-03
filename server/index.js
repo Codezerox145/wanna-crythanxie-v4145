@@ -278,6 +278,7 @@ app.delete('/sessions/:id', auth, async (req, res) => {
   if (index < 0) return res.status(404).json({ error: 'Session not found.' });
   const session = sessions[index];
   await whatsapp.logoutSession(session.id);
+  await persistence.deletePrefix('auth:' + session.id + ':');
   await persistence.deletePrefix('bot:' + session.id + ':');
   sessions.splice(index, 1);
   writeStore('sessions', sessions);
