@@ -3,6 +3,32 @@ const { brandedReply, usageGuide } = require('../lib/brand');
 const { askGemini, PRESETS } = require('../lib/gemini');
 const { translateFree } = require('../lib/freeSources');
 
+
+function detectLanguage(text) {
+  const value = String(text || '').trim();
+  if (!value) return 'No text supplied.';
+  const tests = [
+    ['Arabic', /[\u0600-\u06FF]/g],
+    ['Russian / Cyrillic', /[\u0400-\u04FF]/g],
+    ['Hindi / Devanagari', /[\u0900-\u097F]/g],
+    ['Japanese', /[\u3040-\u30FF]/g],
+    ['Chinese', /[\u4E00-\u9FFF]/g],
+    ['Korean', /[\uAC00-\uD7AF]/g]
+  ];
+  const script = tests.map(([name, re]) => ({ name, count: (value.match(re) || []).length })).sort((a,b) => b.count-a.count)[0];
+  if (script?.count) return `Likely language/script: ${script.name}.`;
+  const lower = ` ${value.toLowerCase()} `;
+  const clues = [
+    ['Swahili', [' habari ', ' asante ', ' nzuri ', ' karibu ', ' tafadhali ']],
+    ['Spanish', [' hola ', ' gracias ', ' buenos ', ' por favor ', ' que ']],
+    ['French', [' bonjour ', ' merci ', ' avec ', ' je suis ', ' le ']],
+    ['Portuguese', [' obrigado ', ' olá ', ' você ', ' por favor ', ' não ']],
+    ['English', [' the ', ' and ', ' is ', ' are ', ' with ']]
+  ];
+  const ranked = clues.map(([name, words]) => ({ name, score: words.reduce((sum, word) => sum + (lower.includes(word) ? 1 : 0), 0) })).sort((a,b) => b.score-a.score);
+  return ranked[0]?.score ? `Likely language: ${ranked[0].name} (basic offline estimate).` : 'Language unclear — provide a longer text sample.';
+}
+
 function aiCommand(name, systemPreset, exampleSuffix) {
   return {
     category: 'ai',
@@ -25,6 +51,7 @@ function aiCommand(name, systemPreset, exampleSuffix) {
 }
 
 const commands = {
+  detectlang: { category: 'ai', usage: '.detectlang <text>', example: '.detectlang Bonjour, comment allez-vous?', async run(ctx) { const text = ctx.args.join(' ') || ctx.quotedText || ''; if (!text) return usageGuide('detectlang', '.detectlang <text>', '.detectlang Bonjour'); return brandedReply('LANGUAGE DETECTION', [detectLanguage(text)]); } },
   ai: aiCommand('ai', PRESETS.chat, 'what is the capital of Zimbabwe?'),
   chat: aiCommand('chat', PRESETS.chat, 'how are you today?'),
   gpt: aiCommand('gpt', PRESETS.chat, 'tell me a fun fact'),
